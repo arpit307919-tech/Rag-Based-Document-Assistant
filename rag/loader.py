@@ -1,10 +1,12 @@
 
+import os
+
 import fitz
 import re
 
 def load_pdf(path):
     pages = []
-    source = str(path)
+    source = os.path.basename(path)
 
     with fitz.open(path) as doc:
         for page in doc:

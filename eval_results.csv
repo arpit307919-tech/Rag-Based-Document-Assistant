@@ -1,0 +1,5 @@
+question,type,retrieval_ok,answer_ok,best_distance
+Who introduced the Fibonacci series to Europe?,answerable,True,True,0.279
+In which year was Liber Abaci written?,answerable,True,False,0.774
+What is the capital of France?,unanswerable,-,True,0.897
+Who won the 2018 football world cup?,unanswerable,-,True,0.893

@@ -1,14 +1,14 @@
 
 import os
+import pymupdf
 
-import fitz
 import re
 
 def load_pdf(path):
     pages = []
     source = os.path.basename(path)
 
-    with fitz.open(path) as doc:
+    with pymupdf.open(path) as doc:
         for page in doc:
             text = page.get_text()
 

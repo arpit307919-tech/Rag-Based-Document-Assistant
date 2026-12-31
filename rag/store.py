@@ -36,3 +36,12 @@ def search(query, k=4):
             "distance": round(dist, 3),
         })
     return hits
+
+def reset():
+    """Clear the database so a new PDF starts fresh."""
+    global _collection
+    _client.delete_collection("documents")
+    _collection = _client.get_or_create_collection(
+        "documents", metadata={"hnsw:space": "cosine"}
+    )
+    

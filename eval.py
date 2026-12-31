@@ -9,14 +9,25 @@ from rag.qa import answer
 
 # keyword = text a correct answer must contain (None = the PDF can't answer it)
 TESTS = [
-    {"q": "Who introduced the Fibonacci series to Europe?", "keyword": "Leonardo"},
-    {"q": "In which year was Liber Abaci written?", "keyword": "1202"},
-    # TODO: add 13 to 18 more answerable questions from your PDF
+    {"q": "What is the Fibonacci series?", "keyword": "sum of the two"},
+    {"q": "What is Binet's formula?", "keyword": "closed-form"},
+    {"q": "What is iteration?", "keyword": "last two"},
+    {"q": "What is a golden rectangle?", "keyword": "square"},
+    {"q": "What is the golden ratio?", "keyword": "1.618"},
+    {"q": "What are the special properties of phi?", "keyword": "continued fraction"},
+    {"q": "What are the applications of the golden ratio?", "keyword": "architecture"},
+    {"q": "What are the real-world applications of the Fibonacci series?", "keyword": "trading"},
+    # Add after checking the PDF (pick one keyword from the PDF's own text):
+    # {"q": "What is naive recursion?", "keyword": "<keyword from the PDF>"},
+    # {"q": "What is matrix power?", "keyword": "<keyword from the PDF>"},
+    # {"q": "What are the applications of the Fibonacci series in mathematics and physics?", "keyword": "<keyword>"},
+    # Unanswerable (the first one you already tested yourself):
+    {"q": "What is the sum of squares of the first n natural numbers?", "keyword": None},
     {"q": "What is the capital of France?", "keyword": None},
     {"q": "Who won the 2018 football world cup?", "keyword": None},
-    # TODO: add 2 to 3 more unanswerable questions
+    {"q": "Who discovered penicillin?", "keyword": None},
+    {"q": "What is the Pythagorean theorem?", "keyword": None},
 ]
-
 BASE_DIR = Path(__file__).parent
 reset()
 index_chunks(chunk_pages(load_pdf(BASE_DIR / "data" / "fs.pdf")))

@@ -1,5 +1,14 @@
 question,type,retrieval_ok,answer_ok,best_distance
-Who introduced the Fibonacci series to Europe?,answerable,True,True,0.279
-In which year was Liber Abaci written?,answerable,True,False,0.774
+What is the Fibonacci series?,answerable,True,True,0.231
+What is Binet's formula?,answerable,True,False,0.56
+What is iteration?,answerable,True,True,0.651
+What is a golden rectangle?,answerable,True,False,0.337
+What is the golden ratio?,answerable,True,True,0.403
+What are the special properties of phi?,answerable,True,True,0.628
+What are the applications of the golden ratio?,answerable,True,True,0.364
+What are the real-world applications of the Fibonacci series?,answerable,True,True,0.358
+What is the sum of squares of the first n natural numbers?,unanswerable,-,True,0.582
 What is the capital of France?,unanswerable,-,True,0.897
 Who won the 2018 football world cup?,unanswerable,-,True,0.893
+Who discovered penicillin?,unanswerable,-,True,0.84
+What is the Pythagorean theorem?,unanswerable,-,True,0.701

@@ -64,7 +64,23 @@ if question := st.chat_input("Ask about your PDF", disabled=not ready):
         {"role": "assistant", "content": result["answer"], "sources": result["sources"]}
     )
 
+    # new question
+ready = "loaded_name" in st.session_state
+if question := st.chat_input("Ask about your PDF", disabled=not ready):
+    history = list(st.session_state.messages)        # NEW: chat so far, before this question
+    st.session_state.messages.append({"role": "user", "content": question})
+    with st.chat_message("user"):
+        st.write(question)
 
+    with st.chat_message("assistant"):
+        with st.spinner("Thinking..."):
+            result = answer(question, history=history)   # CHANGED: pass the history
+        st.write(result["answer"])
+        if result["sources"]:
+            with st.expander("Sources"):
+                for src, page in result["sources"]:
+                    st.write(f"{src}, page {page}")
 
-
-    
+    st.session_state.messages.append(
+        {"role": "assistant", "content": result["answer"], "sources": result["sources"]}
+    )

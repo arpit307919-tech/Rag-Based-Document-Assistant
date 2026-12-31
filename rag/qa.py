@@ -38,5 +38,9 @@ def answer(question, k=4):
     except Exception as e:
         return {"answer": f"LLM error: {e}", "sources": []}
 
+       if "not found in the document" in text.lower():
+        return {"answer": "Not found in the document.", "sources": []}
+
     sources = sorted({(h["source"], h["page"]) for h in hits})
     return {"answer": text, "sources": sources}
+    

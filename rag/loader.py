@@ -1,27 +1,11 @@
+# rag/loader.py: reads a PDF page by page as markdown, so tables keep their rows
+import pymupdf4llm
 
-import os
-import pymupdf
-
-import re
 
 def load_pdf(path):
     pages = []
-    source = os.path.basename(path)
-
-    with pymupdf.open(path) as doc:
-        for page in doc:
-            text = page.get_text()
-
-            # Clean extra whitespace
-            text = re.sub(r"\s+", " ", text).strip()
-
-            if not text:
-                continue
-
-            pages.append({
-                "text": text,
-                "page": page.number + 1,
-                "source": source
-            })
-
+    for number, page in enumerate(pymupdf4llm.to_markdown(path, page_chunks=True), 1):
+        text = page["text"].strip()
+        if text:
+            pages.append({"text": text, "page": number})
     return pages

@@ -1,48 +1,58 @@
-# rag/store.py: embeds chunks and stores/searches them in ChromaDB
-import chromadb
-from sentence_transformers import SentenceTransformer
+# app.py: Streamlit interface for the Document Assistant
+import os
+import tempfile
+import streamlit as st
+from rag.loader import load_pdf
+from rag.qa import answer
 
+st.set_page_config(page_title="RAG Document Assistant", page_icon="📄")
+st.title("📄 RAG Document Assistant")
+st.caption("Upload a PDF, then ask questions or request a summary or exam notes.")
 
-_model = SentenceTransformer("all-MiniLM-L6-v2")
-_client = chromadb.PersistentClient(path="chroma_db")
-_collection = _client.get_or_create_collection(
-    "documents", metadata={"hnsw:space": "cosine"}
-)
+uploaded = st.file_uploader("Upload a PDF", type="pdf")
 
+# read the PDF once per new upload
+file_key = (uploaded.name, uploaded.size) if uploaded else None
+if uploaded and st.session_state.get("file_key") != file_key:
+    with st.spinner("Reading your PDF..."):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "upload.pdf")
+            with open(path, "wb") as f:
+                f.write(uploaded.getbuffer())
+            pages = load_pdf(path)
 
-def index_chunks(chunks):
-    """Embed every chunk and save it in ChromaDB."""
-    texts = [c["text"] for c in chunks]
-    embeddings = _model.encode(texts).tolist()
-    _collection.upsert(
-        ids=[f'{c["source"]}-{c["chunk_id"]}' for c in chunks],
-        documents=texts,
-        embeddings=embeddings,
-        metadatas=[{"page": c["page"], "source": c["source"]} for c in chunks],
-    )
-    return len(chunks)
+    if not pages:
+        st.error("No text found. This may be a scanned PDF (images only).")
+        st.stop()
 
+    st.session_state.pages = pages
+    st.session_state.file_key = file_key
+    st.session_state.messages = []
+    st.success(f"Read {len(pages)} pages.")
 
-def search(query, k=4):
-    """Return the k chunks closest in meaning to the query."""
-    q_embedding = _model.encode([query]).tolist()
-    res = _collection.query(query_embeddings=q_embedding, n_results=k)
+if "messages" not in st.session_state:
+    st.session_state.messages = []
 
-    hits = []
-    for text, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):
-        hits.append({
-            "text": text,
-            "page": meta["page"],
-            "source": meta["source"],
-            "distance": round(dist, 3),
-        })
-    return hits
+# lets you check what was actually extracted from the PDF
+if "pages" in st.session_state:
+    with st.expander("Extracted text"):
+        st.text("\n\n".join(p["text"] for p in st.session_state.pages))
 
-def reset():
-    """Clear the database so a new PDF starts fresh."""
-    global _collection
-    _client.delete_collection("documents")
-    _collection = _client.get_or_create_collection(
-        "documents", metadata={"hnsw:space": "cosine"}
-    )
-    
+for m in st.session_state.messages:
+    with st.chat_message(m["role"]):
+        st.markdown(m["content"])
+
+question = st.chat_input("Ask about your PDF", disabled="pages" not in st.session_state)
+
+if question:
+    history = list(st.session_state.messages)
+    st.session_state.messages.append({"role": "user", "content": question})
+    with st.chat_message("user"):
+        st.markdown(question)
+
+    with st.chat_message("assistant"):
+        with st.spinner("Thinking..."):
+            reply = answer(question, st.session_state.pages, history)
+        st.markdown(reply)
+
+    st.session_state.messages.append({"role": "assistant", "content": reply})# app.py: Streamlit interface for the Document Assistant
